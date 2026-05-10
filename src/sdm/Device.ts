@@ -65,14 +65,15 @@ export abstract class Device {
         this.log.debug(`Executing command ${name} with parameters ${JSON.stringify(params)}`, this.getDisplayName());
         try {
             const response = await this.smartdevicemanagement.enterprises.devices.executeCommand({
-                name: this.device?.name || undefined,
+                name: this.device?.name ?? undefined,
                 requestBody: {
                     command: name,
-                    params: params
+                    params: params as { [key: string]: any }
                 }
             });
-            this.log.debug(`Execution of command ${name} returned ${JSON.stringify(response.data.results)}`, this.getDisplayName());
-            return <U>response.data.results;
+            const data = (response as any).data;
+            this.log.debug(`Execution of command ${name} returned ${JSON.stringify(data.results)}`, this.getDisplayName());
+            return <U>data.results;
         } catch (error: any) {
             this.log.error('Could not execute device command: ', JSON.stringify(error), this.getDisplayName());
         }

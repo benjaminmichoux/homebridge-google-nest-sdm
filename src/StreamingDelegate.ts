@@ -18,7 +18,7 @@ import {
   StreamRequestCallback,
   StreamRequestTypes, VideoInfo
 } from 'homebridge';
-import { VideoCodecType } from 'hap-nodejs'
+import { VideoCodecType } from '@homebridge/hap-nodejs'
 import {createSocket, Socket} from 'dgram';
 import os from 'os';
 import {networkInterfaceDefault} from 'systeminformation';
@@ -250,18 +250,18 @@ export abstract class StreamingDelegate<T extends CameraController> implements C
       videoPort: request.video.port,
       videoReturnPort: videoReturnPort,
       videoCryptoSuite: request.video.srtpCryptoSuite,
-      videoSRTP: Buffer.concat([request.video.srtp_key, request.video.srtp_salt]),
+      videoSRTP: Buffer.concat([request.video.srtp_key as Uint8Array, request.video.srtp_salt as Uint8Array]),
       videoSSRC: videoSSRC,
 
       audioPort: request.audio.port,
       audioReturnPort: audioReturnPort,
       audioCryptoSuite: request.audio.srtpCryptoSuite,
-      audioSRTP: Buffer.concat([request.audio.srtp_key, request.audio.srtp_salt]),
+      audioSRTP: Buffer.concat([request.audio.srtp_key as Uint8Array, request.audio.srtp_salt as Uint8Array]),
       audioSSRC: audioSSRC
     };
 
     const response: PrepareStreamResponse = {
-      address: currentAddress,
+      addressOverride: currentAddress,
       video: {
         port: videoReturnPort,
         ssrc: videoSSRC,
@@ -563,7 +563,7 @@ export abstract class StreamingDelegate<T extends CameraController> implements C
 
         this.log.debug("mp4 box type " + box.type + " and length " + box.length);
         if (box.type === "moov" || box.type === "mdat") {
-          const fragment = Buffer.concat(pending);
+          const fragment = Buffer.concat(pending as Uint8Array[]);
           pending.splice(0, pending.length);
 
           const isLast = STOP_AFTER_MOTION_STOP && !motionDetected;

@@ -52,18 +52,19 @@ class Device {
         return value;
     }
     async executeCommand(name, params) {
-        var _a;
+        var _a, _b;
         this.log.debug(`Executing command ${name} with parameters ${JSON.stringify(params)}`, this.getDisplayName());
         try {
             const response = await this.smartdevicemanagement.enterprises.devices.executeCommand({
-                name: ((_a = this.device) === null || _a === void 0 ? void 0 : _a.name) || undefined,
+                name: (_b = (_a = this.device) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : undefined,
                 requestBody: {
                     command: name,
                     params: params
                 }
             });
-            this.log.debug(`Execution of command ${name} returned ${JSON.stringify(response.data.results)}`, this.getDisplayName());
-            return response.data.results;
+            const data = response.data;
+            this.log.debug(`Execution of command ${name} returned ${JSON.stringify(data.results)}`, this.getDisplayName());
+            return data.results;
         }
         catch (error) {
             this.log.error('Could not execute device command: ', JSON.stringify(error), this.getDisplayName());
